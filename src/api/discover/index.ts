@@ -1,58 +1,43 @@
 import { Preferences } from "../../interface/general.types";
-import { FetchResult, TitleList, Title } from "../../interface/api.types";
 import { SelectionProps } from "../../interface/context.types";
-import { fetchApi } from "../fetchApi";
-import { parseOption, parseParams, findTitle } from "./_utils";
+import { Title } from "../../interface/api.types";
+import { handleDiscover, handleRecommendations } from "./handleDiscover";
+import { getRandPref } from "./_utils";
 
-let fetchCounter = 0;
-let pageMax = 500;
-let resultsMax = 25;
+let attempt = 1;
 
-const getTitle = (res: TitleList | null, allIds: number[]): Title => {
-  const title = findTitle(res, resultsMax);
-
-  if (title !== null && title !== undefined) {
-    if (title.id !== undefined && allIds.includes(title.id)) {
-      resultsMax = res ? res.total_results : 0;
-      return getTitle(res, allIds);
-    }
-
-    return title;
-  } else {
-    return getTitle(res, allIds);
-  }
-};
-
-const handleDiscover = async (
+// Gets a random title from user's preferences (Watched and watchlist) or returns false if
+// arrays are empty. If false, use the discover endpoint to return a random title. If a title
+// is returned, then randomly choose to use the discover endpoint or get a recommendation using
+// the title.
+const fetchDiscover = async (
   selection: SelectionProps,
-  pageMax: number
-): Promise<FetchResult<TitleList>> => {
-  const params = parseParams(pageMax, selection);
-  const option = parseOption(selection.type);
+  prefs: Preferences
+): Promise<Title | undefined> => {
+  const randPref = getRandPref(prefs);
 
-  return await fetchApi<TitleList>(option, params);
-};
-
-const fetchDiscover = async (selection: SelectionProps, prefs: Preferences) => {
-  const allIds = Object.values(prefs).flat();
-
-  let res = await handleDiscover(selection, pageMax);
-
-  if (res.data?.results.length === 0) {
-    if (fetchCounter < 30) {
-      fetchCounter += 1;
-      pageMax = res.data.total_pages;
-      setTimeout(() => {
-        fetchDiscover(selection, prefs);
-      }, 500);
-    } else {
-      throw new Error("No suggestions found. Please try again...");
-    }
+  let title;
+  if (typeof randPref !== "object") {
+    title = await handleDiscover(selection, prefs);
   } else {
-    const title = getTitle(res.data, allIds);
-    // console.log(pageMax, resultsMax, title);
+    if (Math.random() >= 0.5) {
+      title = await handleDiscover(selection, prefs);
+    } else {
+      title = await handleRecommendations(selection, prefs, randPref);
+    }
+  }
 
+  if (title !== undefined) {
+    console.log("fetchDiscover", { title });
     return title;
+  } else {
+    console.log("undefined", title);
+    if (attempt <= 30) {
+      attempt += 1;
+      await fetchDiscover(selection, prefs);
+    } else {
+      throw new Error("Error finding title. Please try again");
+    }
   }
 };
 

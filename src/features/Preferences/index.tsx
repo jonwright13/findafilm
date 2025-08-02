@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import HorizonalMovieList from "./components/HorizonalMovieList/index";
 import { Container, PopoverContainer, PopoverContent } from "./style";
 import { Name } from "../../interface/general.types";
 import { Title } from "../../interface/api.types";
 import { usePrefs } from "../../hooks/usePrefs";
-import MovieCard from "../../components/MovieCard";
+// import MovieCard from "../../components/MovieCard";
+
+const MovieCard = lazy(() => import("../../components/MovieCard/index"));
+const renderLoader = () => <p>Loading</p>;
 
 const Preferences = () => {
   const { storedValue, handleAddRating } = usePrefs();
@@ -31,16 +34,18 @@ const Preferences = () => {
           />
         ))}
         {
-          <PopoverContainer $isVisible={isVisible} onClick={handleClickAway}>
-            <PopoverContent $isVisible={isVisible}>
-              <MovieCard
-                title={title}
-                handleGet={false}
-                storedValue={storedValue}
-                addRating={handleAddRating}
-              />
-            </PopoverContent>
-          </PopoverContainer>
+          <Suspense fallback={renderLoader()}>
+            <PopoverContainer $isVisible={isVisible} onClick={handleClickAway}>
+              <PopoverContent $isVisible={isVisible}>
+                <MovieCard
+                  title={title}
+                  handleGet={false}
+                  storedValue={storedValue}
+                  addRating={handleAddRating}
+                />
+              </PopoverContent>
+            </PopoverContainer>
+          </Suspense>
         }
       </Container>
     );

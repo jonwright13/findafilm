@@ -8,12 +8,18 @@ const token = import.meta.env.VITE_API_READ_ACCESS_TOKEN;
 export const queryBuilder = (
   option: keyof Endpoints,
   params: Params = null,
-  id: string | null = null
+  id: string | null = null,
+  recommendation: boolean = false
 ): AxiosRequestConfig => {
-  const url =
-    id === null
-      ? `${BASE_URL}${endpoints[option]}`
-      : `${BASE_URL}${endpoints[option]}/${id}`;
+  let url;
+  if (recommendation) {
+    url = `${BASE_URL}${endpoints[option]}/${id}/recommendations`;
+  } else {
+    url =
+      id === null
+        ? `${BASE_URL}${endpoints[option]}`
+        : `${BASE_URL}${endpoints[option]}/${id}`;
+  }
 
   return {
     method: "GET",

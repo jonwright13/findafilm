@@ -10,9 +10,10 @@ import { queryBuilder } from "./queryBuilder";
 export const fetchApi = async <T extends FetchResponse>(
   option: keyof Endpoints,
   params: Params = null,
-  id: string | null = null
+  id: string | null = null,
+  recommendation: boolean = false
 ): Promise<FetchResult<T>> => {
-  const query = queryBuilder(option, params, id);
+  const query = queryBuilder(option, params, id, recommendation);
 
   return await axios
     .request(query)

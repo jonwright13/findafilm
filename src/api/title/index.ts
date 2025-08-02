@@ -2,6 +2,7 @@ import { Title } from "../../interface/api.types";
 import { Type } from "../../interface/general.types";
 import { fetchApi } from "../fetchApi";
 
+// Fetch the details of a title using an id and a type
 const fetchDetails = async (id: number, type: Type): Promise<Title | null> => {
   const ID = id.toString();
   let res;

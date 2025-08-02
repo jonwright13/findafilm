@@ -30,6 +30,7 @@ export const sortGenres = (
   return genresAll;
 };
 
+// Filters the languages to exclude those found in the manually populated popularLanguages list
 export const filterLanguages = (languages: LanguageList | null) => {
   return languages !== null
     ? sortArray(languages, "english_name").filter(

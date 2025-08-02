@@ -1,5 +1,7 @@
 import { Endpoints } from "../interface/api.types";
 
+// Object containing all endpoints.
+// Could turn this into a nested dict for better traversing
 export const endpoints: Endpoints = {
   DISCOVER_MOVIE: "/discover/movie",
   DISCOVER_TV: "/discover/tv",

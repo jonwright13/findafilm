@@ -1,13 +1,17 @@
-import { useState, FC } from "react";
-import Preferences from "../Preferences/index";
+import { useState, FC, lazy, Suspense } from "react";
+
 import { Mode } from "../../interface/general.types";
-import Suggester from "../Suggester";
+
 import {
   AppHeader,
   Header,
   ControlsContainer,
   ChangeModeButton,
 } from "./style";
+
+const Preferences = lazy(() => import("../Preferences/index"));
+const Suggester = lazy(() => import("../Suggester"));
+const renderLoader = () => <p>Loading</p>;
 
 const App: FC = () => {
   const [mode, setMode] = useState<Mode>("suggester");
@@ -32,7 +36,15 @@ const App: FC = () => {
         </ChangeModeButton>
       </ControlsContainer>
 
-      {mode === "suggester" ? <Suggester mode={mode} /> : <Preferences />}
+      {mode === "suggester" ? (
+        <Suspense fallback={renderLoader()}>
+          <Suggester mode={mode} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={renderLoader()}>
+          <Preferences />
+        </Suspense>
+      )}
     </AppHeader>
   );
 };

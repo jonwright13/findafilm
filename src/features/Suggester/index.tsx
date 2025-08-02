@@ -1,6 +1,6 @@
-import { useState, ChangeEvent, FC } from "react";
+import { useState, ChangeEvent, FC, lazy, Suspense } from "react";
 import GenreSwitchSelect from "./components/GenreSelect";
-import MovieCard from "../../components/MovieCard/index";
+
 import fetchDiscover from "../../api/discover";
 import { useApp } from "../../hooks/useAppContext";
 import {
@@ -25,6 +25,9 @@ import { Mode, Type } from "../../interface/general.types";
 import { Language, Title } from "../../interface/api.types";
 import { usePrefs } from "../../hooks/usePrefs";
 
+const MovieCard = lazy(() => import("../../components/MovieCard/index"));
+const renderLoader = () => <p>Loading</p>;
+
 const Suggester: FC<{ mode: Mode }> = ({ mode }) => {
   const { dropdowns, selection, setSelection } = useApp();
   const { storedValue, handleAddRating } = usePrefs();
@@ -46,14 +49,20 @@ const Suggester: FC<{ mode: Mode }> = ({ mode }) => {
 
     await fetchDiscover(selection, storedValue)
       .then((data) => {
+        console.log("suggester", { data });
         setTitle(() => {
-          if (data === undefined) return null;
-          return data;
+          if (data !== undefined) return data;
+          return null;
         });
         setLoading(false);
       })
-
-      .catch((error) => setError(error));
+      .catch((error) =>
+        setError(() => {
+          console.log({ error });
+          setLoading(false);
+          return error.message;
+        })
+      );
   };
 
   const loadingContainer = loading ? (
@@ -116,17 +125,19 @@ const Suggester: FC<{ mode: Mode }> = ({ mode }) => {
           visibility={!loading ? "hidden" : "visible"}
         />
       </ButtonContainer>
+      {error !== "" ? <Errors>{error}</Errors> : null}
       {mode === "suggester" && title ? (
-        <MovieCard
-          title={title}
-          handleGet={handleGet}
-          addRating={handleAddRating}
-          storedValue={storedValue}
-        />
+        <Suspense fallback={renderLoader()}>
+          <MovieCard
+            title={title}
+            handleGet={handleGet}
+            addRating={handleAddRating}
+            storedValue={storedValue}
+          />
+        </Suspense>
       ) : (
         loadingContainer
       )}
-      {error !== "" ? <Errors>{error}</Errors> : null}
     </SuggesterContainer>
   );
 };

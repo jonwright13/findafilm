@@ -1,7 +1,7 @@
 export type FetchResponse = TitleList | GenreList | LanguageList | Title;
 export type Title = Movie | Tv;
 export type TitleList = MovieList | TvList;
-export type Params = DiscoverParams | null;
+export type Params = DiscoverParams | RecommendationParams | null;
 export type Quality = "low" | "medium" | "high" | "original";
 
 export interface FetchResult<T> {
@@ -108,4 +108,8 @@ export interface Qualities {
   medium: string;
   high: string;
   original: string;
+}
+
+export interface RecommendationParams {
+  page: string;
 }
